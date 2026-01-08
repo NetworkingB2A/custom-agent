@@ -1,5 +1,6 @@
 import os
 import subprocess
+from google.genai import types
 
 def run_python_file(working_directory, file_path, args=None):
     try:
@@ -14,15 +15,49 @@ def run_python_file(working_directory, file_path, args=None):
         command = ["python", target_file]
         if args:
             command.extend(args)
-        result = subprocess.run(command, capture_output=True, text=True, timeout=30)
+        result = subprocess.run(
+                command,
+                cwd=abs_working_dir,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+        output = []
         if result.returncode != 0:
-            return f"Proccess exited with code {result.returncode}"
-        elif not hasattr(result, "stdout"):
-            return "No output produced"
-        else:
-            return f"STDOUT: {result.stdout}, STDERR: {result.stderr}"
+            output.append(f"Process exited with code {result.returncode}")
+        if not result.stdout and not result.stderr:
+            output.append("No output produced")
+        if result.stdout:
+            output.append(f"STDOUT:\n{result.stdout}")
+        if result.stderr:
+            output.append(f"STDERR:\n{result.stderr}")
+        return "\n".join(output)
 
 
     except Exception as e:
         return f"Error: executing Python file: {e}"
+
+schema_run_python_file= types.FunctionDeclaration(
+    name="run_python_file",
+    description="Abstaction layer that will help the AI agent to vall the fuctions we need it to run.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="Name of the python script that we want to run.",
+            ),
+            "args": types.Schema(
+                type = types.Type.ARRAY,
+                description="An array of arguments to pass to the python file.",
+                items=types.Schema(
+                        type=types.Type.STRING,
+                )
+            ),
+        },
+        required=["file_path"],
+    ),
+)
+
+
     

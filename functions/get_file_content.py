@@ -1,5 +1,6 @@
 import os
 from config import MAX_CHARS
+from google.genai import types
 
 def get_file_content(working_directory, file_path):
     try:
@@ -16,3 +17,19 @@ def get_file_content(working_directory, file_path):
         return file_content
     except Exception as e:
         return f'Error: reading file "{file_path}": {e}'
+
+schema_get_file_content = types.FunctionDeclaration(
+    name="get_file_content",
+    description=f"Gets the content of a file, defaults to only produce the first {MAX_CHARS}.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="Name of the file that we want to get the details about.",
+            ),
+        },
+        required=["file_path"],
+    ),
+)
+
